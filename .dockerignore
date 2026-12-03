@@ -1,0 +1,9 @@
+.git
+.idea
+.claude
+.env
+.env.*
+**/.DS_Store
+bin
+build/app
+data

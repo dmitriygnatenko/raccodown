@@ -105,7 +105,7 @@ web/
                             the note UI after
 
 build/app/                  make build output (gitignored)
-build/docker/Dockerfile     minimal Alpine image that copies in a pre-built static binary
+build/docker/Dockerfile     multi-stage Go build with an Alpine runtime image
 docker-compose.yml          a local MariaDB container for development
 Makefile                    run / build / test / lint / docker-* targets
 ```
@@ -261,20 +261,17 @@ go build -o raccodown ./cmd/raccodown
 The binary already contains the entire frontend (`web/index.html`, `css/`, `js/`) via `go:embed` —
 nothing else needs to ship alongside it.
 
-`make build` cross-compiles a static (`CGO_ENABLED=0`) Linux/amd64 binary into `build/app/`, ready
-to be copied into the Alpine-based image at `build/docker/Dockerfile`.
+`make build` cross-compiles a standalone static (`CGO_ENABLED=0`) Linux/amd64 binary into `build/app/`.
 
 ### Docker image
 
 ```bash
-make build                                  # produces build/app/raccodown
 docker build -f build/docker/Dockerfile -t raccodown:latest .
 docker run -p 8080:8080 --env-file .env raccodown:latest
 ```
 
-`build/docker/Dockerfile` is a minimal `alpine:3.20` image (plus `ca-certificates`) that just copies
-in the pre-built binary — the actual compilation happens on the host via `make build`, not inside
-the image.
+The Dockerfile compiles the static binary in a Go build stage and copies it into an
+`alpine:3.20` runtime image with `ca-certificates`.
 
 ### Useful `make` targets
 
